@@ -4,7 +4,7 @@ import os
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("TRAJGAN_DATA", ROOT / "data")).expanduser().resolve()
-# Bounds: west, south, east, north. Fixed study regions for this reproduction protocol.
+# Bounds: west, south, east, north. Fixed study regions for the experiments.
 DATASETS = {
     "tdrive": dict(bbox=(115.7, 39.4, 117.4, 41.6), n=32000, sigma={0.5:4.613, 1.0:2.410}, network="drive"),
     "geolife": dict(bbox=(115.7, 39.4, 117.4, 41.6), n=6400, sigma={0.5:9.564, 1.0:4.884}, network="all"),
@@ -21,7 +21,7 @@ GAT_DIM, GAT_HEADS, HIDDEN = 64, 4, 128
 SEG_EMB, HOUR_EMB, DAY_EMB = 64, 16, 8
 HMM_RADIUS, HMM_SIGMA, HMM_BETA, HMM_CANDIDATES = 150., 30., 50., 8
 LENGTH_BIN_KM = 1.0
-# Reproduction protocol: defaults are fixed for all reported runs.
+
 TRAIN_RATIO = 0.75
 MIA_SIZE = 300
 PUBLIC_POOL_SIZE = 1000

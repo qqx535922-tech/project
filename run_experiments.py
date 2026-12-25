@@ -1,4 +1,3 @@
-"""Reproduction driver. Default: print exact plan; --execute explicitly runs it."""
 import argparse
 import hashlib
 import json
