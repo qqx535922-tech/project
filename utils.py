@@ -1,38 +1,41 @@
-import os
-import numpy as np  # 必须使用 numpy 而不是 math
-
-
-def ensure_dir(directory):
-    """如果目录不存在，则创建它"""
-    if not os.path.exists(directory):
-        os.makedirs(directory)
-        print(f"Created directory: {directory}")
-
+import json
+import csv
+import hashlib
+from pathlib import Path
+import numpy as np
 
 def haversine_distance(lat1, lon1, lat2, lon2):
-    """
-    计算两点间的地球表面距离 (单位: km)
-    支持向量化计算 (Pandas Series 或 Numpy Array)
-    """
-    R = 6371.0  # 地球半径 (km)
+    lat1,lon1,lat2,lon2 = map(np.radians,(lat1,lon1,lat2,lon2))
+    a = np.sin((lat2-lat1)/2)**2 + np.cos(lat1)*np.cos(lat2)*np.sin((lon2-lon1)/2)**2
+    return 6371.0088 * 2 * np.arcsin(np.sqrt(np.clip(a,0,1)))
 
-    # 核心修改：使用 np.radians 而不是 math.radians
-    # 这样才能处理 Series 类型的输入
-    lat1, lon1, lat2, lon2 = map(np.radians, [lat1, lon1, lat2, lon2])
+def write_json(path, obj):
+    path = Path(path); path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+def write_jsonl(path, rows):
+    path = Path(path); path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open("w",encoding="utf-8") as f:
+        for row in rows: f.write(json.dumps(row, ensure_ascii=False, allow_nan=False)+"\n")
+def read_jsonl(path):
+    with Path(path).open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
 
-    dlat = lat2 - lat1
-    dlon = lon2 - lon1
+def write_csv(path, rows, fields=None):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    rows=list(rows)
+    if fields is None: fields=list(dict.fromkeys(k for r in rows for k in r))
+    with path.open("w",encoding="utf-8",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
 
-    # 使用 np.sin, np.cos, np.arctan2
-    a = np.sin(dlat / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon / 2) ** 2
-    c = 2 * np.arctan2(np.sqrt(a), np.sqrt(1 - a))
+def iter_jsonl(path):
+    with Path(path).open(encoding="utf-8") as f:
+        for line in f:
+            if line.strip(): yield json.loads(line)
 
-    distance = R * c
-    return distance
-
-
-def calculate_speed(dist_km, time_diff_seconds):
-    """计算速度 (km/h)"""
-    if time_diff_seconds == 0:
-        return 0
-    return (dist_km / time_diff_seconds) * 3600
+def sha256_file(path):
+    h=hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""): h.update(chunk)
+    return h.hexdigest()
