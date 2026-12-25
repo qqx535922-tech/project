@@ -1,6 +1,6 @@
 # GNN-TrajGAN
 
-GNN-TrajGAN is a road-network-constrained trajectory generation framework that integrates Graph Attention Networks (GAT), LSTM, spatial-temporal attention, and masked softmax with trajectory-level differential privacy (DP-SGD).
+This repository provides the implementation of GNN-TrajGAN, a road-network-constrained trajectory generation framework that integrates Graph Attention Networks (GAT), LSTM, spatial-temporal attention, and masked softmax with trajectory-level differential privacy (DP-SGD).
 
 ## Installation
 
@@ -21,7 +21,7 @@ data/raw/
 └── porto/
 ```
 
-Trajectories are map-matched to an OSM road network using HMM and Viterbi decoding, then split into training and test sets at a 75:25 ratio.
+Trajectories are map-matched to an OSM road network using HMM and Viterbi decoding. The configured analysis cohorts use a 75:25 train/test split with target training sizes of 32,000, 6,400, and 64,000, respectively.
 
 ## Experimental Settings
 
@@ -36,7 +36,7 @@ Trajectories are map-matched to an OSM road network using HMM and Viterbi decodi
 | Privacy budget | ε = 0.5, 1.0; non-DP control |
 | Random seeds | 42, 43, 44 |
 
-Full settings, including study boundaries and sampling schedules, are defined in [config.py](config.py) and [docs/protocol.md](docs/protocol.md).
+Study regions, sampling schedules, embedding dimensions and evaluation settings are specified in [config.py](config.py) and the [experimental protocol](docs/protocol.md).
 
 ## Usage
 
@@ -56,7 +56,12 @@ python 4_evaluate.py --dataset tdrive --checkpoint runs/tdrive/full/0.5/42/gener
 
 The experiment driver includes GAT and attention ablations, hard-mask sensitivity analysis, and three-seed statistical reporting. Evaluation metrics include HD, Segment JSD, Length JSD, MI, MIA AUC, and ITR. External baseline predictions can be evaluated with `baseline_eval.py`.
 
-Run outputs are saved locally under `runs/`. Raw datasets, checkpoints, and experiment outputs are not distributed with this source release. Full-data training and unit tests have not been executed for this release.
+Run outputs are saved under `runs/`. For lightweight core-module tests using synthetic inputs:
 
-See [docs/quickstart_zh.md](docs/quickstart_zh.md) for the Chinese guide.
+```bash
+python -m unittest discover -s tests -v
+```
 
+**Source distribution:** the repository includes the implementation and experimental configuration. Datasets, checkpoints, and experimental outputs are not bundled. Run the commands above to generate local experiment artifacts.
+
+See the [experimental protocol](docs/protocol.md) and [Chinese usage guide](docs/quickstart_zh.md).
